@@ -3,6 +3,8 @@
 #import "DaikiriJSON.h"
 #import "QueryBuilder.h"
 
+FOUNDATION_EXPORT NSString * const DaikiriBatchInsertErrorDomain;
+
 @interface Daikiri : DaikiriJSON {
     NSManagedObject     *_managed;
     Daikiri             *_pivot;
@@ -202,5 +204,22 @@
 
 /** Gets the class name, checks for objc - and swift versions*/
 +(Class)classFor:(NSString*)model;
+
+// -----------------------------------------
+// Batched persistence (e.g. bulk sync)
+// -----------------------------------------
+
+/**
+ * While nested depth &gt; 0, +saveCoreData returns YES without persisting (pending changes stay in the context).
+ * Call +endDeferredSaveBatch once per matching +beginDeferredSaveBatch.
+ */
++ (void)beginDeferredSaveBatch;
++ (void)endDeferredSaveBatch;
+
+/**
+ * Batch-inserts rows using NSBatchInsertRequest. Keys must match Core Data attribute names; only attributes on the entity are written.
+ * Requires a valid `id` per row. Safe for attribute-only entities.
+ */
++ (BOOL)batchInsertDictionaryRows:(NSArray<NSDictionary *> *)rows entityName:(NSString *)entityName error:(NSError **)error;
 
 @end

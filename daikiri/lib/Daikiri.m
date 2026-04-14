@@ -6,6 +6,20 @@
 @implementation Daikiri
 
 static NSString* swiftPrefix = nil;
+static NSInteger gDaikiriDeferredSaveBatchDepth = 0;
+
+static BOOL DaikiriPerformClassSaveCoreData(Class cls) {
+    __block BOOL savedOK = NO;
+    NSManagedObjectContext *moc = [cls managedObjectContext];
+    [moc performBlockAndWait:^{
+        NSError *error = nil;
+        savedOK = [moc save:&error];
+        if (!savedOK) {
+            NSLog(@"Save core data failed: %@", error.localizedDescription);
+        }
+    }];
+    return savedOK;
+}
 
 //==================================================================
 #pragma mark - Create / Save / Update / Destroy
@@ -384,16 +398,30 @@ static NSString* swiftPrefix = nil;
 }
 
 +(BOOL)saveCoreData{
-    
-    __block BOOL savedOK = NO;
-    
-    [self.class.managedObjectContext performBlockAndWait:^{
-        NSError *error;
-        savedOK = [[self.class managedObjectContext] save:&error];
-        if(!savedOK) NSLog(@"Save core data failed: %@", error.localizedDescription);
-    }];
-    
-    return savedOK;
+    @synchronized([Daikiri class]) {
+        if (gDaikiriDeferredSaveBatchDepth > 0) {
+            return YES;
+        }
+    }
+    return DaikiriPerformClassSaveCoreData(self.class);
+}
+
++ (void)beginDeferredSaveBatch {
+    @synchronized([Daikiri class]) {
+        gDaikiriDeferredSaveBatchDepth++;
+    }
+}
+
++ (void)endDeferredSaveBatch {
+    @synchronized([Daikiri class]) {
+        gDaikiriDeferredSaveBatchDepth--;
+        if (gDaikiriDeferredSaveBatchDepth < 0) {
+            gDaikiriDeferredSaveBatchDepth = 0;
+        }
+        if (gDaikiriDeferredSaveBatchDepth == 0) {
+            DaikiriPerformClassSaveCoreData([Daikiri class]);
+        }
+    }
 }
 
 -(void)dealloc{

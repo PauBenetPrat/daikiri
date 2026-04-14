@@ -43,6 +43,7 @@
 		775106A8B8FADEA8C8F5E6FA /* DKFactoryDefinition.m in Sources */ = {isa = PBXBuildFile; fileRef = 77510F062039B2EC5FFC88DA /* DKFactoryDefinition.m */; };
 		7751076F5AD5DDA9C423A4D3 /* DKFaker.m in Sources */ = {isa = PBXBuildFile; fileRef = 775102A17B8D841A951FE741 /* DKFaker.m */; };
 		91222AF72DE0734A00FFB98D /* TransformableTypesTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 91222AF62DE0734A00FFB98D /* TransformableTypesTests.m */; };
+		B0DA1B012F0D4B1000BATCH1 /* DaikiriBatchInsert.m in Sources */ = {isa = PBXBuildFile; fileRef = B0DA1B002F0D4B1000BATCH0 /* DaikiriBatchInsert.m */; };
 		BB8295FA2B90E93E00192013 /* Tag.m in Sources */ = {isa = PBXBuildFile; fileRef = BB8295F92B90E93E00192013 /* Tag.m */; };
 		D17AB5E1736133903CCC0854 /* libPods-daikiri.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D5396CF4ECD259055673F8A5 /* libPods-daikiri.a */; };
 /* End PBXBuildFile section */
@@ -122,6 +123,7 @@
 		77510AB8C34B846D74D74E88 /* DKFactoryDefinition.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DKFactoryDefinition.h; path = lib/DKFactory/DKFactoryDefinition.h; sourceTree = "<group>"; };
 		77510F062039B2EC5FFC88DA /* DKFactoryDefinition.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DKFactoryDefinition.m; path = lib/DKFactory/DKFactoryDefinition.m; sourceTree = "<group>"; };
 		91222AF62DE0734A00FFB98D /* TransformableTypesTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TransformableTypesTests.m; sourceTree = "<group>"; };
+		B0DA1B002F0D4B1000BATCH0 /* DaikiriBatchInsert.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = DaikiriBatchInsert.m; path = lib/DaikiriBatchInsert.m; sourceTree = "<group>"; };
 		BB8295F82B90E93E00192013 /* Tag.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = Tag.h; path = support/Tag.h; sourceTree = "<group>"; };
 		BB8295F92B90E93E00192013 /* Tag.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = Tag.m; path = support/Tag.m; sourceTree = "<group>"; };
 		C9F2AAE25B85898F3A543336 /* Pods-daikiri.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-daikiri.debug.xcconfig"; path = "Pods/Target Support Files/Pods-daikiri/Pods-daikiri.debug.xcconfig"; sourceTree = "<group>"; };
@@ -256,6 +258,7 @@
 				760AE0B01CC27563005DE071 /* DaikiriJSON.m */,
 				762167D51CC1791600C6CA80 /* Daikiri.h */,
 				762167D61CC1791600C6CA80 /* Daikiri.m */,
+				B0DA1B002F0D4B1000BATCH0 /* DaikiriBatchInsert.m */,
 				7616C9191CC4133B00E1DEEE /* DaikiriCoreData.h */,
 				7616C91A1CC4133B00E1DEEE /* DaikiriCoreData.m */,
 				764426C91CC5364200F0F2C9 /* QueryBuilder.h */,
@@ -469,6 +472,7 @@
 			files = (
 				762167C01CC178A200C6CA80 /* ViewController.m in Sources */,
 				762167D71CC1791600C6CA80 /* Daikiri.m in Sources */,
+				B0DA1B012F0D4B1000BATCH1 /* DaikiriBatchInsert.m in Sources */,
 				760AE0B91CC27FE8005DE071 /* Hero.m in Sources */,
 				760E42EC1CC36AEB00796DCF /* Friend.m in Sources */,
 				765E49CD1DE4EA3100DE4D39 /* DKFactory.m in Sources */,
