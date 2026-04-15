@@ -36,4 +36,8 @@
 - (void)rollback;
 - (void)transaction:(void(^)(void))callback;
 
+- (BOOL)batchInsertDictionaryRows:(NSArray<NSDictionary<NSString *, id> *> *)rows
+                       entityName:(NSString *)entityName
+                            error:(NSError **)error;
+
 @end

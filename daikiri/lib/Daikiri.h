@@ -203,4 +203,25 @@
 /** Gets the class name, checks for objc - and swift versions*/
 +(Class)classFor:(NSString*)model;
 
+// -----------------------------------------
+// Core Data persistence
+// -----------------------------------------
+
+/**
+ * Persists the default managed object context. Thread-safe via the context's queue.
+ * If a deferred batch is active (+beginDeferredSaveBatch), returns YES without saving; the save runs when the matching +endDeferredSaveBatch brings depth to zero.
+ */
++ (BOOL)saveCoreData;
+
+/** Increments deferred-save nesting. Safe to call from any thread; pairs must balance +endDeferredSaveBatch. */
++ (void)beginDeferredSaveBatch;
+
+/** Decrements nesting; when depth returns to 0, performs exactly one save. */
++ (void)endDeferredSaveBatch;
+
+/**
+ * When YES, callers that support it may persist many unsaved rows with a batch insert instead of per-row creates (e.g. server sync). Default NO; override in subclasses that benefit.
+ */
++ (BOOL)shouldBatchInsertNewSyncRows;
+
 @end

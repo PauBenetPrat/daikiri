@@ -6,6 +6,8 @@
 @implementation Daikiri
 
 static NSString* swiftPrefix = nil;
+/// Nesting depth for +beginDeferredSaveBatch / +endDeferredSaveBatch. Guarded by @synchronized([Daikiri class]).
+static NSInteger DaikiriDeferredSaveDepth = 0;
 
 //==================================================================
 #pragma mark - Create / Save / Update / Destroy
@@ -383,17 +385,46 @@ static NSString* swiftPrefix = nil;
     return false;
 }
 
-+(BOOL)saveCoreData{
-    
++ (BOOL)saveCoreDataWithoutDeferral {
     __block BOOL savedOK = NO;
-    
     [self.class.managedObjectContext performBlockAndWait:^{
         NSError *error;
         savedOK = [[self.class managedObjectContext] save:&error];
-        if(!savedOK) NSLog(@"Save core data failed: %@", error.localizedDescription);
+        if (!savedOK) NSLog(@"Save core data failed: %@", error.localizedDescription);
     }];
-    
     return savedOK;
+}
+
++(BOOL)saveCoreData{
+    @synchronized ([Daikiri class]) {
+        if (DaikiriDeferredSaveDepth > 0) {
+            return YES;
+        }
+    }
+    return [self.class saveCoreDataWithoutDeferral];
+}
+
++ (void)beginDeferredSaveBatch {
+    @synchronized ([Daikiri class]) {
+        DaikiriDeferredSaveDepth++;
+    }
+}
+
++ (void)endDeferredSaveBatch {
+    BOOL flush = NO;
+    @synchronized ([Daikiri class]) {
+        if (DaikiriDeferredSaveDepth > 0) {
+            DaikiriDeferredSaveDepth--;
+            flush = (DaikiriDeferredSaveDepth == 0);
+        }
+    }
+    if (flush) {
+        [self.class saveCoreDataWithoutDeferral];
+    }
+}
+
++ (BOOL)shouldBatchInsertNewSyncRows {
+    return NO;
 }
 
 -(void)dealloc{
