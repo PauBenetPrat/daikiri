@@ -228,4 +228,90 @@
     }
 }
 
+#pragma mark - Batch insert
+- (BOOL)batchInsertDictionaryRows:(NSArray<NSDictionary<NSString *, id> *> *)rows
+                       entityName:(NSString *)entityName
+                            error:(NSError **)error {
+    if (rows.count == 0) {
+        return YES;
+    }
+    NSManagedObjectContext *context = self.managedObjectContext;
+    __block BOOL success = YES;
+    __block NSError *blockErr = nil;
+    [context performBlockAndWait:^{
+        NSEntityDescription *entity = [NSEntityDescription entityForName:entityName inManagedObjectContext:context];
+        if (!entity) {
+            success = NO;
+            blockErr = [NSError errorWithDomain:@"DaikiriCoreData" code:404 userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Unknown entity: %@", entityName]}];
+            return;
+        }
+        NSMutableArray<NSDictionary<NSString *, id> *> *sanitized = [NSMutableArray arrayWithCapacity:rows.count];
+        for (NSDictionary *row in rows) {
+            NSMutableDictionary *one = [NSMutableDictionary dictionary];
+            [entity.attributesByName enumerateKeysAndObjectsUsingBlock:^(NSString *name, NSAttributeDescription *attr, BOOL *stop) {
+                id raw = row[name];
+                id val = [self.class normalizedValue:raw forAttribute:attr];
+                if (val != nil) {
+                    one[name] = val;
+                }
+            }];
+            [sanitized addObject:one];
+        }
+        NSBatchInsertRequest *req = [NSBatchInsertRequest batchInsertRequestWithEntityName:entityName objects:sanitized];
+        req.resultType = NSBatchInsertRequestResultTypeStatusOnly;
+        NSPersistentStoreResult *result = [context executeRequest:req error:&blockErr];
+        success = (result != nil && blockErr == nil);
+    }];
+    if (error && blockErr) {
+        *error = blockErr;
+    }
+    return success;
+}
+
++ (nullable id)normalizedValue:(id)value forAttribute:(NSAttributeDescription *)attr {
+    if (value == nil || value == [NSNull null]) return nil;
+    switch (attr.attributeType) {
+        case NSStringAttributeType: {
+            if ([value isKindOfClass:NSString.class]) return value;
+            if ([value isKindOfClass:NSNumber.class]) return [(NSNumber *)value stringValue];
+            return [value description];
+        }
+        case NSInteger16AttributeType:
+        case NSInteger32AttributeType:
+        case NSInteger64AttributeType: {
+            if ([value isKindOfClass:NSNumber.class]) return value;
+            if ([value isKindOfClass:NSString.class]) return @([(NSString *)value longLongValue]);
+            return nil;
+        }
+        case NSDecimalAttributeType: {
+            if ([value isKindOfClass:NSNumber.class]) return value;
+            if ([value isKindOfClass:NSString.class]) return [NSDecimalNumber decimalNumberWithString:(NSString *)value];
+            return nil;
+        }
+        case NSDoubleAttributeType:
+        case NSFloatAttributeType: {
+            if ([value isKindOfClass:NSNumber.class]) return value;
+            if ([value isKindOfClass:NSString.class]) return @([(NSString *)value doubleValue]);
+            return nil;
+        }
+        case NSBooleanAttributeType: {
+            if ([value isKindOfClass:NSNumber.class]) return value;
+            if ([value isKindOfClass:NSString.class]) return @([(NSString *)value boolValue]);
+            return nil;
+        }
+        case NSDateAttributeType: {
+            if ([value isKindOfClass:NSDate.class]) return value;
+            return nil;
+        }
+        case NSBinaryDataAttributeType: {
+            if ([value isKindOfClass:NSData.class]) return value;
+            return nil;
+        }
+        case NSTransformableAttributeType:
+            return value;
+        default:
+            return value;
+    }
+}
+
 @end
